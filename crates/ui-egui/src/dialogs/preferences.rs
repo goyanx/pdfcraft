@@ -326,7 +326,7 @@ impl PrefsDraft {
             reopen_last_session: false,
             restore_last_view: true,
             reload_changed_files: true,
-            update_check_at_start: true,
+            update_check_at_start: false,
             show_secured_notice: true,
             show_signature_badges: true,
             recent_limit: crate::RECENT_FILES_DEFAULT,
@@ -676,7 +676,7 @@ impl PreferencesModel for Prefs<'_> {
             ("general.reopen", PrefValue::Bool(v)) => d.reopen_last_session = v,
             ("general.restore_view", PrefValue::Bool(v)) => d.restore_last_view = v,
             ("general.reload", PrefValue::Bool(v)) => d.reload_changed_files = v,
-            ("general.updates", PrefValue::Bool(v)) => d.update_check_at_start = v,
+            ("general.updates", PrefValue::Bool(_)) => d.update_check_at_start = false,
             ("general.secured_notice", PrefValue::Bool(v)) => d.show_secured_notice = v,
             ("general.signature_badges", PrefValue::Bool(v)) => d.show_signature_badges = v,
             ("general.recent", PrefValue::Int(v)) => d.recent_limit = usize::try_from(v).unwrap_or(0).min(crate::RECENT_FILES_MAX),
@@ -921,7 +921,7 @@ impl PreferencesDraft for Prefs<'_> {
         self.app.reopen_last_session = d.reopen_last_session;
         self.app.restore_last_view = d.restore_last_view;
         self.app.reload_changed_files = d.reload_changed_files;
-        self.app.update_check_at_start = d.update_check_at_start;
+        self.app.update_check_at_start = false;
         self.app.show_secured_notice = d.show_secured_notice;
         self.app.show_signature_badges = d.show_signature_badges;
         self.app.recent_limit = d.recent_limit;
@@ -1019,7 +1019,6 @@ impl Prefs<'_> {
                 RowKind::Bool(d.restore_last_view),
             ));
             rows.push(RowSpec::new("general.reload", tl!("Reload documents when their files change on disk"), RowKind::Bool(d.reload_changed_files)));
-            rows.push(RowSpec::new("general.updates", tl!("Check for updates when PdfCraft starts"), RowKind::Bool(d.update_check_at_start)));
         }
         rows.push(RowSpec::new("general.secured_notice", tl!("Show a notice when a document is secured"), RowKind::Bool(d.show_secured_notice)));
         // Viewer chrome only: validation and the Signatures panel are the same either way (#4221).

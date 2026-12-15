@@ -1808,8 +1808,8 @@ milestone = "M3"
 status = "partial"
 commands = ["help.check_updates"]
 tools = []
-evidence = ["crates/ui-egui/tests/it/updates.rs::a_newer_release_is_offered_for_download", "crates/ui-egui/tests/it/updates.rs::the_preference_keeps_the_check_at_start_from_reaching_the_network", "crates/ui-egui/tests/it/updates.rs::settings_from_the_old_opt_in_leave_the_check_at_start_on"]
-notes = "asks GitHub Releases through craft-update at start (desktop app only) and on request, offers the release page, and updates and restarts in place where the install type allows it; an install waits while documents are unsaved; Preferences ▸ Check for updates when PdfCraft starts (update_check_at_start, on by default) turns the check at start off, leaving only the request from the Help menu; turning it on takes effect at the next start"
+evidence = ["crates/ui-egui/tests/it/updates.rs::a_release_source_is_not_asked_when_checking_for_updates", "crates/ui-egui/tests/it/updates.rs::a_saved_update_check_does_not_reach_the_network", "crates/ui-egui/tests/it/updates.rs::saved_update_settings_stay_off"]
+notes = "the menu item remains and says this build does not check for updates or contact a server; startup does not ask GitHub, a saved update_check_at_start is ignored, Help does not open the release page, and the Windows --finish-update helper is not run"
 
 [[feature]]
 id = "view.single-key-accelerators"
