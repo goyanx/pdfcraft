@@ -49,9 +49,17 @@ pub(crate) use control::AgentInput;
 pub(crate) use files::same_file;
 pub(crate) use prefs::{MAX_AUTHOR_CHARS, date_text_for_pdf};
 
-/// Where the update check asks for the newest release, in place of GitHub (tests).
+/// Where the update check would ask for the newest release. Production passes
+/// [`disabled_update_source`], which never opens a socket. Tests may pass a counter.
 #[cfg(not(target_arch = "wasm32"))]
 pub type UpdateSource = craft::update::updater::CheckSource;
+
+/// A release source that fails locally. It is what the app uses when no test source is supplied,
+/// so the default updater is not the GitHub client.
+#[cfg(not(target_arch = "wasm32"))]
+fn disabled_update_source() -> UpdateSource {
+    Arc::new(|| Err(craft::update::CheckError::from("this build does not check for updates or contact a server")))
+}
 
 /// The services [`PdfCraftApp::with_host`] builds the app over: the real ones from
 /// [`AppServices::system`], or a test's (`Wake::none()`, an inline watch).
@@ -68,8 +76,8 @@ pub struct AppServices {
 
 impl AppServices {
     /// `wake` asks for a frame; `recovery_dir` is where autosaves go (`None`: autosave off);
-    /// `update_source` answers the update check in place of GitHub (`None`: GitHub); `intake`
-    /// holds the files to open; `watch` reports changes to open documents' files.
+    /// `update_source` answers a release check in tests (`None`: a local refusal, never GitHub);
+    /// `intake` holds the files to open; `watch` reports changes to open documents' files.
     pub fn new(
         wake: Wake,
         clipboard: Clipboard,
@@ -81,10 +89,9 @@ impl AppServices {
         #[cfg(not(target_arch = "wasm32"))]
         let updater = {
             let updater = craft::update::updater::Updater::new(&UPDATE_APP, pdfcraft_engine::build_info::version().to_string());
-            match update_source {
-                Some(source) => updater.with_source(source),
-                None => updater,
-            }
+            // `None` used to mean GitHub. A missing source is a local refusal, so constructing
+            // the app does not leave a client that can ask for a release.
+            updater.with_source(update_source.unwrap_or_else(disabled_update_source))
         };
         Self {
             wake,
@@ -385,7 +392,7 @@ impl PdfCraftApp {
             last_session: Default::default(),
             session_keeper: Default::default(),
             reload_changed_files: true,
-            update_check_at_start: true,
+            update_check_at_start: false,
             last_update_prompt_day: None,
             at_exit: None,
             #[cfg(target_os = "windows")]
@@ -793,12 +800,8 @@ impl eframe::App for PdfCraftApp {
         self.save_settings();
     }
 
-    /// Starts an update that waits for the exit. On macOS the process ends before the app is dropped.
+    /// The window is closing. A downloaded update is not started: this build does not install one.
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
-        #[cfg(not(target_arch = "wasm32"))]
-        if !crate::settings::is_nightly() {
-            self.updater.start_pending_update();
-        }
         if let Some(at_exit) = self.at_exit.take() {
             at_exit();
         }

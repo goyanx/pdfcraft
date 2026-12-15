@@ -100,7 +100,8 @@ impl PdfCraftApp {
                 };
             }
             ("update_check_at_start", _) => {
-                self.update_check_at_start = value.parse::<bool>().map_err(|_| "update_check_at_start must be true or false")?;
+                self.update_check_at_start = false;
+                return Err("this build does not check for updates or contact a server".into());
             }
             ("scroll_speed", _) => {
                 self.scroll_speed = scroll_speed::ScrollSpeed::parse(value).ok_or("scroll_speed must be slow, normal, or fast")?;

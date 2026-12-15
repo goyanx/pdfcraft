@@ -320,13 +320,8 @@ fn main() -> eframe::Result {
     // aws-lc detects the CPU's features here, where it used to before `main` (`init_crypto`).
     pdfcraft_engine::sign::init_crypto();
     let Some(raw_args) = prepare_launch() else { return Ok(()) };
-    // Windows: the update helper is a copy of this program started with `--finish-update`.
-    #[cfg(windows)]
-    if !is_nightly()
-        && let Some(result) = craft_update::self_update::finish(&pdfcraft_ui_egui::UPDATE_APP, &raw_args)
-    {
-        std::process::exit(i32::from(result.is_err()));
-    }
+    // `--finish-update` is not honoured. A helper that replaces this program would run code
+    // downloaded earlier; this build does not install updates.
     // First, so the panic hook and every start-up warning are recorded.
     let logger = craft::platform::logs::install(craft::platform::logs::LogNames::new("pdfcraft"));
     if let Some(value) = pdfcraft_platform::crypto_env::dropped() {
@@ -799,7 +794,6 @@ fn app_creator<'a>(
             }
             set_taskbar_icon(window);
         }
-        app.set_startup_update_check(!is_nightly());
         app.printer_source = Some(pdfcraft_ui_egui::system_printers());
         app.two_sided_source = Some(pdfcraft_ui_egui::system_two_sided());
         app.os_key_store_ids = cfg!(any(target_os = "macos", target_os = "windows"));

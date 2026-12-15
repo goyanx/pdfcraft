@@ -364,9 +364,8 @@ impl PdfCraftApp {
             self.reload_changed_files = on;
         }
         self.last_update_prompt_day = s.last_update_prompt_day;
-        if let Some(on) = s.update_check_at_start {
-            self.update_check_at_start = on;
-        }
+        // A saved "check at start" is ignored. This build does not contact a release server.
+        self.update_check_at_start = false;
         if let Some(on) = s.show_secured_notice {
             self.show_secured_notice = on;
         }
